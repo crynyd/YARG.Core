@@ -17,6 +17,7 @@ namespace YARG.Core.Chart
             var performerEvents = new List<PerformerEvent>();
             var stageEvents = new List<StageEffectEvent>();
             var cameraCutEvents = new List<CameraCutEvent>();
+            var wledEvents = new List<WledEvent>();
 
             // For merging spotlights/singalongs into a single event
             MoonVenue? spotlightCurrentEvent = null;
@@ -106,6 +107,14 @@ namespace YARG.Core.Chart
                         break;
                     }
 
+                    case VenueLookup.Type.WledTrigger:
+                    {
+                        string preset = moonVenue.text;
+                        double time = _moonSong.TickToTime(moonVenue.tick);
+                        wledEvents.Add(new WledEvent(preset, time, moonVenue.tick));
+                        break;
+                    }
+
                     default:
                     {
                         YargLogger.LogFormatDebug("Unrecognized venue text event '{0}'!", text);
@@ -123,8 +132,16 @@ namespace YARG.Core.Chart
             performerEvents.TrimExcess();
             stageEvents.TrimExcess();
             cameraCutEvents.TrimExcess();
+            wledEvents.TrimExcess();
 
-            return new(lightingEvents, postProcessingEvents, performerEvents, stageEvents, cameraCutEvents);
+            // Debugging while developing--gotta make sure I'm actually loading these!
+            foreach (var wledEvent in wledEvents)
+            {
+                YargLogger.LogFormatDebug("WLED Event: preset={0}, time={1:F3}, tick={2}",
+                    wledEvent.Preset, wledEvent.Time, wledEvent.Tick);
+            }
+
+            return new(lightingEvents, postProcessingEvents, performerEvents, stageEvents, cameraCutEvents, wledEvents);
         }
 
         private void HandleCameraCutEvent(List<CameraCutEvent> events, MoonVenue moonEvent,

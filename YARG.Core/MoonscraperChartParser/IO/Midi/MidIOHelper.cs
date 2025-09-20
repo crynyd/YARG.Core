@@ -57,6 +57,8 @@ namespace MoonscraperChartEditor.Song.IO
         public static readonly Regex LightingRegex = new(@"lighting\s+\((.*)\)", RegexOptions.Compiled | RegexOptions.Singleline);
         public static readonly Regex DirectedCutRegex = new(@"do_directed_cut\s+(.*)", RegexOptions.Compiled | RegexOptions.Singleline);
         public static readonly Regex CameraCutRegex = new(@"coop_(\w+_\w+)", RegexOptions.Compiled | RegexOptions.Singleline);
+        public static readonly Regex WledRegex = new(@"wled_(\d+)", RegexOptions.Compiled | RegexOptions.Singleline);
+
 
         // Hand map regex
         public static readonly Regex LeftHandMapRegex = new("map HandMap_(.*)", RegexOptions.Compiled | RegexOptions.Singleline);
@@ -404,7 +406,8 @@ namespace MoonscraperChartEditor.Song.IO
         {
             { LightingRegex,    (VENUE_LIGHTING_CONVERSION_LOOKUP, VenueLookup.Type.Lighting, VENUE_LIGHTING_DEFAULT) },
             { DirectedCutRegex, (VENUE_DIRECTED_CUT_LOOKUP, VenueLookup.Type.CameraCut, VENUE_CAMERA_DEFAULT) },
-            { CameraCutRegex, (VENUE_CAMERA_CUT_LOOKUP, VenueLookup.Type.CameraCut, VENUE_CAMERA_DEFAULT) }
+            { CameraCutRegex, (VENUE_CAMERA_CUT_LOOKUP, VenueLookup.Type.CameraCut, VENUE_CAMERA_DEFAULT) },
+            { WledRegex, (VENUE_WLED_PRESET_LOOKUP, VenueLookup.Type.WledTrigger, VENUE_WLED_DEFAULT) }
         };
 
         public static readonly Dictionary<Regex, (Dictionary<string, string> lookup, AnimationLookup.Type type, string defaultValue)> ANIMATION_EVENT_REGEX_TO_LOOKUP = new()

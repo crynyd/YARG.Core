@@ -15,17 +15,20 @@ namespace YARG.Core.Chart
         public List<PerformerEvent> Performer { get; } = new();
         public List<StageEffectEvent> Stage { get; } = new();
         public List<CameraCutEvent> CameraCuts { get; } = new();
+        public List<WledEvent>       Wled       { get; } = new();
 
         public VenueTrack() { }
 
         public VenueTrack(List<LightingEvent> lighting, List<PostProcessingEvent> postProcessing,
-            List<PerformerEvent> performer, List<StageEffectEvent> stage, List<CameraCutEvent> cameraCuts)
+            List<PerformerEvent> performer, List<StageEffectEvent> stage, List<CameraCutEvent> cameraCuts,
+            List<WledEvent> wled)
         {
             Lighting = lighting;
             PostProcessing = postProcessing;
             Performer = performer;
             Stage = stage;
             CameraCuts = cameraCuts;
+            Wled = wled;
         }
 
         public double GetStartTime()
@@ -36,6 +39,7 @@ namespace YARG.Core.Chart
             totalStartTime = Math.Min(PostProcessing.GetStartTime(), totalStartTime);
             totalStartTime = Math.Min(Performer.GetStartTime(), totalStartTime);
             totalStartTime = Math.Min(Stage.GetStartTime(), totalStartTime);
+            totalStartTime = Math.Min(Wled.GetStartTime(), totalStartTime);
 
             return totalStartTime;
         }
@@ -48,6 +52,7 @@ namespace YARG.Core.Chart
             totalEndTime = Math.Max(PostProcessing.GetEndTime(), totalEndTime);
             totalEndTime = Math.Max(Performer.GetEndTime(), totalEndTime);
             totalEndTime = Math.Max(Stage.GetEndTime(), totalEndTime);
+            totalEndTime = Math.Max(Wled.GetEndTime(), totalEndTime);
 
             return totalEndTime;
         }
@@ -60,6 +65,7 @@ namespace YARG.Core.Chart
             totalFirstTick = Math.Min(PostProcessing.GetFirstTick(), totalFirstTick);
             totalFirstTick = Math.Min(Performer.GetFirstTick(), totalFirstTick);
             totalFirstTick = Math.Min(Stage.GetFirstTick(), totalFirstTick);
+            totalFirstTick = Math.Min(Wled.GetFirstTick(), totalFirstTick);
 
             return totalFirstTick;
         }
@@ -72,6 +78,7 @@ namespace YARG.Core.Chart
             totalLastTick = Math.Max(PostProcessing.GetLastTick(), totalLastTick);
             totalLastTick = Math.Max(Performer.GetLastTick(), totalLastTick);
             totalLastTick = Math.Max(Stage.GetLastTick(), totalLastTick);
+            totalLastTick = Math.Max(Wled.GetLastTick(), totalLastTick);
 
             return totalLastTick;
         }

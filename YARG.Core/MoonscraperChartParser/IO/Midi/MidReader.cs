@@ -406,9 +406,17 @@ namespace MoonscraperChartEditor.Song.IO
                             // Get new representation of the event
                             if (!lookup.TryGetValue(match.Groups[1].Value, out string converted))
                             {
-                                if (string.IsNullOrEmpty(defaultValue))
-                                    continue;
-                                converted = defaultValue;
+                                if (type == VenueLookup.Type.WledTrigger)
+                                {
+                                    // Being hacky with WLED events and allowing values to fall through
+                                    converted = match.Groups[1].Value;
+                                }
+                                else
+                                {
+                                    if (string.IsNullOrEmpty(defaultValue))
+                                        continue;
+                                    converted = defaultValue;
+                                }
                             }
 
                             matched = true;

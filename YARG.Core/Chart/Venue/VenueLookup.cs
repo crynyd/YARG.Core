@@ -16,6 +16,7 @@ namespace YARG.Core.Chart
             StageEffect,
             CameraCut,
             CameraCutConstraint,
+            WledTrigger,
 
             Unknown = 99
         }
@@ -193,6 +194,16 @@ namespace YARG.Core.Chart
             { "gk_near", VENUE_CAMERA_GUITAR_KEYS_NEAR }
         };
 
+        #region Wled
+        public static readonly Dictionary<string, string> VENUE_WLED_PRESET_LOOKUP = new()
+        {
+            #region TextualPresets
+            { "default",        VENUE_WLED_DEFAULT },
+            { "off",            VENUE_WLED_OFF }
+            #endregion
+        };
+        #endregion
+
         #region Venue
         // NOTE: The definitions here are not how the events themselves are represented in the chart file.
         // They're re-interpretations meant to ease certain aspects of handling them later on.
@@ -300,6 +311,12 @@ namespace YARG.Core.Chart
         VENUE_STAGE_BONUS_FX = "bonus_fx",
         VENUE_STAGE_FOG_ON = "fog_on",
         VENUE_STAGE_FOG_OFF = "fog_off";
+        #endregion
+
+        #region Wled
+        public const string
+        VENUE_WLED_DEFAULT = "default",
+        VENUE_WLED_OFF = "off";
         #endregion
 
         #region Camera cuts
