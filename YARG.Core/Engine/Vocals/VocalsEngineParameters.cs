@@ -40,9 +40,14 @@ namespace YARG.Core.Engine.Vocals
         /// </summary>
         public readonly int PointsPerPhrase;
 
+        /// <summary>
+        /// Honmoon WLED palette thresholds
+        /// </summary>
+        public readonly float[] HonmoonThresholds;
+
         public VocalsEngineParameters(HitWindowSettings hitWindow, int maxMultiplier, float[] starMultiplierThresholds,
             float pitchWindow, float pitchWindowPerfect, double phraseHitPercent, double approximateVocalFps,
-            bool singToActivateStarPower, int pointsPerPhrase)
+            bool singToActivateStarPower, int pointsPerPhrase, float[]? honmoonThresholds=null)
             : base(hitWindow, maxMultiplier, 0, 0, starMultiplierThresholds)
         {
             PitchWindow = pitchWindow;
@@ -51,6 +56,7 @@ namespace YARG.Core.Engine.Vocals
             ApproximateVocalFps = approximateVocalFps;
             SingToActivateStarPower = singToActivateStarPower;
             PointsPerPhrase = pointsPerPhrase;
+            HonmoonThresholds = honmoonThresholds ?? new float[] { 0f, 0.15f, 0.4f, 0.65f, 0.85f };
         }
 
         public VocalsEngineParameters(ref FixedArrayStream stream, int version)
@@ -62,6 +68,7 @@ namespace YARG.Core.Engine.Vocals
             ApproximateVocalFps = stream.Read<double>(Endianness.Little);
             SingToActivateStarPower = stream.ReadBoolean();
             PointsPerPhrase = stream.Read<int>(Endianness.Little);
+            HonmoonThresholds = new float[] { 0.0f, 0.15f, 0.4f, 0.65f, 0.85f }; // Hack for now
         }
 
         public override void Serialize(BinaryWriter writer)

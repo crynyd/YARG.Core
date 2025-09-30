@@ -33,6 +33,29 @@ namespace YARG.Core.Engine.Vocals
         protected bool HasSang;
 
         /// <summary>
+        /// The last time we checked for "Honmoon" WLED updates.
+        /// </summary>
+        protected double LastHonmoonUpdateTime;
+
+        /// <summary>
+        /// The "Honmoon" WLED palette index as of the last update.
+        /// </summary>
+        protected int LastHonmoonPalette;
+
+        /// <summary>
+        /// The "Honmoon" WLED effect speed as of the last update.
+        /// </summary>
+        protected int LastHonmoonSpeed;
+
+        // The Honmoon trigger!
+        public event Action<int, int>? OnHonmoonUpdate;
+
+        /// <summary>
+        /// Timestamp for when the chart ends, for tracking progress for Honmoon updates.
+        /// </summary>
+        public double ChartEndTime { get; set; }
+
+        /// <summary>
         /// The float value for the last pitch sang (as a MIDI note).
         /// </summary>
         public float PitchSang { get; protected set; }
@@ -68,6 +91,10 @@ namespace YARG.Core.Engine.Vocals
             PhraseTicksHit = 0;
 
             LastSingTick = 0;
+
+            LastHonmoonPalette = 0;
+            LastHonmoonSpeed = 18;
+            LastHonmoonUpdateTime = 0.0;
 
             base.Reset(keepCurrentButtons);
         }
@@ -297,6 +324,16 @@ namespace YARG.Core.Engine.Vocals
             }
         }
 
+        protected override void AddScore(int score)
+        {
+            base.AddScore(score);
+
+            if (CurrentTime - LastHonmoonUpdateTime > 0.5)
+            {
+                UpdateHonmoon();
+            }
+        }
+
         protected void AddPartialScore(double hitPercent)
         {
             int score = (int) Math.Round(EngineParameters.PointsPerPhrase * hitPercent);
@@ -335,5 +372,66 @@ namespace YARG.Core.Engine.Vocals
         }
 
         protected override bool CanSustainHold(VocalNote note) => throw new InvalidOperationException();
+
+        public void UpdateHonmoon()
+        {
+            double percentSongCompleted = GetSongProgress();
+
+            YargLogger.LogTrace($"We are {percentSongCompleted*100.0}% through the song!");
+            if (percentSongCompleted < 0.00001)
+                return;
+
+            // Use bestPaletteThreshold = sqrt(0.90 - percentSongCompleted) + 0.1
+            // (w/ protections for x > 0.9) to find "score threshold for best palette"
+            double bestPaletteThreshold = 0.0;
+            double paletteProgress = 0.0;
+            if (percentSongCompleted < 0.90)
+            {
+                bestPaletteThreshold = Math.Sqrt(0.90 - percentSongCompleted) + 0.1;
+                paletteProgress = EngineStats.Percent / bestPaletteThreshold;
+            }
+            else
+            {
+                paletteProgress = 1.0;
+            }
+
+            // Based on percentSongCompleted, use our Engine's threshold parameters
+            // to select which palette is the "best"
+            int bestPaletteIndex = 0;
+            for (int i = 0; i < EngineParameters.HonmoonThresholds.Length; i++)
+            {
+                if (percentSongCompleted >= EngineParameters.HonmoonThresholds[i])
+                    bestPaletteIndex = i;
+                else
+                    break;
+            }
+
+            // Interp "percent of ticks hit" (in the Engine already as Percent)
+            // between 0 and our calculated threshold, then round down, to get
+            // our appropriate color palette index
+            int paletteChoice = (int)Math.Floor(paletteProgress * bestPaletteIndex);
+            paletteChoice = Math.Clamp(paletteChoice, 0, bestPaletteIndex);
+
+            // Use "percent through the song" to interp between speeds of 18 and 220
+            int effectSpeed = (int)Math.Round(18 + percentSongCompleted * (220 - 18));
+
+            // Have to kick execution back out of the engine for Unity stuff
+            if (effectSpeed != LastHonmoonSpeed || paletteChoice != LastHonmoonPalette)
+            {
+                YargLogger.LogFormatDebug("Sending Honmoon WLEDs a speed of {0} and palette of {1}", effectSpeed, paletteChoice);
+                // Sorry for this hack--palettes actually range backward starting at 250
+                OnHonmoonUpdate?.Invoke(250 - paletteChoice, effectSpeed);
+                LastHonmoonPalette = paletteChoice;
+                LastHonmoonSpeed = effectSpeed;
+            }
+        }
+
+        private double GetSongProgress()
+        {
+            if (ChartEndTime <= 0) return 0.0;
+            double adjustedTime = CurrentTime;
+            if (adjustedTime < 0) adjustedTime = 0;
+            return Math.Clamp(adjustedTime / ChartEndTime, 0.0, 1.0);
+        }
     }
 }

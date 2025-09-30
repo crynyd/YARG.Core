@@ -479,7 +479,8 @@ namespace YARG.Core.Engine
 
         protected abstract void AddScore(TNoteType note);
 
-        protected void AddScore(int score)
+        // Honmoon update: made this virtual so VocalsEngine could call it as base
+        protected virtual void AddScore(int score)
         {
             int scoreMultiplier = score * EngineStats.ScoreMultiplier;
 
